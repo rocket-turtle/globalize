@@ -15,10 +15,11 @@ module Globalize
         super.merge(translated_attributes)
       end
 
-      def attributes=(new_attributes, *options)
-        super unless new_attributes.respond_to?(:stringify_keys) && new_attributes.present?
+      def attributes=(new_attributes)
+        return super unless new_attributes.respond_to?(:stringify_keys) && new_attributes.present?
+
         attributes = new_attributes.stringify_keys
-        with_given_locale(attributes) { super(attributes.except("locale"), *options) }
+        with_given_locale(attributes) { super(attributes.except("locale")) }
       end
 
       def _assign_attributes(new_attributes)
@@ -195,11 +196,6 @@ module Globalize
         super.concat(globalize.changed).uniq
       end
 
-      # need to access instance variable directly since changed_attributes is frozen
-      def original_changed_attributes
-        @changed_attributes
-      end
-
     protected
 
       def each_locale_and_translated_attribute
@@ -211,7 +207,7 @@ module Globalize
       end
 
       def used_locales
-        locales = globalize.stash.keys.concat(globalize.stash.keys).concat(translations.translated_locales)
+        locales = globalize.stash.keys.concat(translations.translated_locales)
         locales.uniq!
         locales
       end

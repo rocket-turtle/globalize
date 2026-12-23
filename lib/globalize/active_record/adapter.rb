@@ -24,10 +24,7 @@ module Globalize
         record.globalize_fallbacks(locale).each do |fallback|
           value = stash.contains?(fallback, name) ? fetch_stash(fallback, name) : fetch_attribute(fallback, name)
 
-          unless fallbacks_for?(value)
-            set_metadata(value, :locale => fallback, :requested_locale => locale)
-            return value
-          end
+          return value unless fallbacks_for?(value)
         end
 
         return nil
@@ -78,18 +75,8 @@ module Globalize
         translation.assign_attributes(foreign_key_values)
       end
 
-      def type_cast(name, value)
-        return value.presence unless column = column_for_attribute(name)
-
-        column.type_cast value
-      end
-
       def column_for_attribute(name)
         translation_class.columns_hash[name.to_s]
-      end
-
-      def unserializable_attribute?(name, column)
-        column.text? && translation_class.serialized_attributes[name.to_s]
       end
 
       def fetch_attribute(locale, name)
@@ -99,17 +86,6 @@ module Globalize
         else
           record.class.translation_class.new.send(name)
         end
-      end
-
-      def set_metadata(object, metadata)
-        object.translation_metadata.merge!(metadata) if object.respond_to?(:translation_metadata)
-        object
-      end
-
-      def translation_metadata_accessor(object)
-        return if obj.respond_to?(:translation_metadata)
-        class << object; attr_accessor :translation_metadata end
-        object.translation_metadata ||= {}
       end
 
       def fallbacks_for?(object)
